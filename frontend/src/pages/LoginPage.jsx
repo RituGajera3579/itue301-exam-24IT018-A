@@ -29,7 +29,17 @@ const LoginPage = () => {
         }
       );
 
-      const data = await response.json();
+      const text = await response.text();
+
+      let data;
+
+      try {
+        data = JSON.parse(text);
+      } catch {
+        throw new Error(
+          "Backend returned HTML instead of JSON. Check API URL and server."
+        );
+      }
 
       if (!response.ok) {
         throw new Error(data.message || "Login failed");
@@ -37,6 +47,7 @@ const LoginPage = () => {
 
       login(data.user, data.token);
       navigate("/");
+
     } catch (err) {
       setError(err.message);
     } finally {
